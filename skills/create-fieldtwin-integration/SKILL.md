@@ -4,7 +4,7 @@ description: Create, scaffold, deploy, or update a FieldTwin integration, as a s
 license: ISC
 metadata:
   author: FutureOn AS
-  version: "0.16.4"
+  version: "0.17.2"
 ---
 
 # Create FieldTwin integrations
@@ -69,7 +69,9 @@ When the user asks to deploy, publish, or update a static integration on a Field
 hosts integrations, read [hosted integrations](references/hosted-integrations.md) and use
 `scripts/ft-integrations.mjs`. Deploy only through this script, even when it fails: never upload,
 create, or edit the integration through FieldTwin Admin or by driving a browser. An integration
-that needs a backend cannot be hosted this way; one that only needs an API key can.
+that needs a backend cannot be hosted this way; one that only needs an API key can. A new hosted
+integration is private to the user who deployed it and the account admins until an account admin
+shares it; say so in the handoff.
 
 ## Single page
 

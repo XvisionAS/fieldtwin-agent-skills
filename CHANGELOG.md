@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.2 - 2026-12-02
+
+- `create-fieldtwin-integration` says who can use a hosted integration: a new one is private to
+  the user who deployed it and the account admins, and is not inherited by child accounts, until
+  an account admin shares it in Admin (Hosting, Access). A redeploy keeps that choice, and the
+  profile tab Integrations shows Private or Shared. The deploy report and the handoff tell the
+  user that a new integration needs an admin to share it.
+
 ## 0.17.1 - 2026-12-02
 
 - The message catalog in `develop-fieldtwin-integration` says that one user action can produce

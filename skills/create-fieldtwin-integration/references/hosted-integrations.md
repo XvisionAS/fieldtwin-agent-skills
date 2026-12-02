@@ -18,6 +18,17 @@ Add `--json` to every call you parse.
   version in their FieldTwin profile, tab Integrations.
 - A member who is not an account admin manages only the integrations they deployed themselves.
 
+## Who can use it
+
+- **A new integration is private.** Only the user who deployed it and the account admins (super
+  and IT admins included) see it and can open it. Other members do not see it, and child accounts
+  do not inherit it.
+- **An account admin shares it** with everyone in the account: FieldTwin Admin, the integration's
+  Hosting panel, Access. The user role's integration access then applies as for any integration.
+  Deploying cannot share an integration, and a redeploy keeps the admin's choice.
+- The profile tab Integrations shows each integration as Private or Shared.
+- An instance without this choice shares every hosted integration with the whole account.
+
 ## What a hosted integration must be
 
 - **Static files only.** No server code, no proxy, no OAuth client.
@@ -135,7 +146,9 @@ instance chooses the URLs the integration is served from; never build or change 
 4. **Deploy:** `deploy <output folder> --json`.
 5. **Report** the integration name, the account and the URL from the result. Tell the user to
    reload FieldTwin to see a new integration. A deploy of unchanged files answers
-   `"unchanged": true`: say the integration was already up to date.
+   `"unchanged": true`: say the integration was already up to date. For a new integration, say
+   that only the user and the account admins can use it until an account admin shares it
+   (Admin, Hosting, Access).
 
 Commit `.fieldtwin.json`. It holds the instance URL, the account id and the integration id, and no
 secret. It is what makes the next deploy an update instead of a second integration.
