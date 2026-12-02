@@ -151,6 +151,15 @@ When the notification is the response to the integration's own `select` or
 fields. Treat them as correlation metadata; selections made directly in the host
 UI do not carry them.
 
+One user action can produce more than one `select` notification with the same
+items. Some host versions send an identical repeat for a single click, and a model
+part selection can follow with the same items plus `selectedPartIndices`. A user
+can also select the same item again on purpose, for example to bring a closed
+panel back, so do not drop a repeat. Make handling it safe instead: when a repeat
+cancels work still loading for the item already shown, load that item again
+rather than skipping it because it is "already selected". Otherwise the panel
+can keep partial data.
+
 The host sends an event-only `unselect` notification when the selection becomes
 empty, optionally with top-level `isFrameActive` and `cursorPosition`:
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.1 - 2026-12-02
+
+- The message catalog in `develop-fieldtwin-integration` says that one user action can produce
+  more than one `select` notification with the same items, and that a user can also select the
+  same item again on purpose. A repeat must be safe to handle: when it cancels work still
+  loading for the item already shown, the integration loads that item again instead of
+  skipping it, so the view is not left with partial data.
+
 ## 0.17.0 - 2026-11-26
 
 - Added the `upgrade-fieldtwin-integration` skill for moving an integration, script, or server
