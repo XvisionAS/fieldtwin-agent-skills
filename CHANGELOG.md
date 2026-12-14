@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.3 - 2026-12-14
+
+- The message catalog in `develop-fieldtwin-integration` documents `childPartTags` on a model
+  part selection item in `select` and `visibleResources`: the tags of the tagged model parts
+  below the selected parts, absent when there are none. An integration can use them to find
+  data held under a parent part when its own hierarchy does not mirror the model tree.
+
 ## 0.17.2 - 2026-12-02
 
 - `create-fieldtwin-integration` says who can use a hosted integration: a new one is private to
