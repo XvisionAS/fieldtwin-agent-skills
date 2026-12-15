@@ -159,6 +159,7 @@ const selectionItemFields = [
   field('data[].ownerId', 'string', false, 'Metadata owner ID.'),
   field('data[].ownerType', 'string', false, 'Metadata owner type.'),
   field('data[].selectedPartIndices[]', 'number', false, 'Selected Roberto model-part indices.'),
+  field('data[].childPartTags[]', 'string', false, 'Tags of the tagged model parts below the selected parts; absent when there are none.'),
 ]
 
 host.push(message('host-to-integration', 'select', 'viewport-selection', 'selection', 'sendMessage', 'Reports the current non-empty viewport selection.', [

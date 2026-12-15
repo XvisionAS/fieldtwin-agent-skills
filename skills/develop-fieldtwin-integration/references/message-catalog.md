@@ -160,6 +160,12 @@ cancels work still loading for the item already shown, load that item again
 rather than skipping it because it is "already selected". Otherwise the panel
 can keep partial data.
 
+A model part selection item can also carry `childPartTags`: the tags of the
+tagged model parts below the selected parts, absent when there are none. Use
+them to find data held under a parent part, such as the valves of a fictional
+manifold `MF-0100`, when your own system's hierarchy does not mirror the model
+tree.
+
 The host sends an event-only `unselect` notification when the selection becomes
 empty, optionally with top-level `isFrameActive` and `cursorPosition`:
 

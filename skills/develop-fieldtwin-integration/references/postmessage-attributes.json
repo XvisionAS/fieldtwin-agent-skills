@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "generatedOn": "2026-11-18",
+  "generatedOn": "2026-12-14",
   "protocol": "FieldTwin host client postMessage",
   "transport": {
     "iframeTarget": "window.parent",
@@ -75,7 +75,7 @@
     "integrationToHostVariants": 52,
     "distinctHostToIntegrationEvents": 54,
     "distinctIntegrationToHostEvents": 52,
-    "fields": 943
+    "fields": 945
   },
   "sourceCoverage": {
     "mainDispatchEvents": [
@@ -3496,6 +3496,12 @@
           "description": "Selected Roberto model-part indices."
         },
         {
+          "path": "data[].childPartTags[]",
+          "type": "string",
+          "required": false,
+          "description": "Tags of the tagged model parts below the selected parts; absent when there are none."
+        },
+        {
           "path": "id",
           "type": "string",
           "required": true,
@@ -4897,6 +4903,12 @@
           "type": "number",
           "required": false,
           "description": "Selected Roberto model-part indices."
+        },
+        {
+          "path": "data.resources[].childPartTags[]",
+          "type": "string",
+          "required": false,
+          "description": "Tags of the tagged model parts below the selected parts; absent when there are none."
         },
         {
           "path": "data.queryId",
