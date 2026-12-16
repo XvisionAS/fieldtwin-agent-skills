@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.0 - Unreleased
+## 0.18.0 - 2026-12-16
 
 - `develop-fieldtwin-integration` explains how Operate matches equipment across
   sources by the last segment of a tag path and keeps documents and surveys separate.
