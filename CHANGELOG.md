@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0 - Unreleased
+
+- `develop-fieldtwin-integration` explains how Operate matches equipment across
+  sources by the last segment of a tag path and keeps documents and surveys separate.
+- `develop-fieldtwin-integration` explains how tagged Operation Search rows can show
+  a 3D match on supported hosts while keeping their existing actions. The message
+  catalog also covers the subproject bounding box request and reply.
+
 ## 0.17.3 - 2026-12-14
 
 - The message catalog in `develop-fieldtwin-integration` documents `childPartTags` on a model

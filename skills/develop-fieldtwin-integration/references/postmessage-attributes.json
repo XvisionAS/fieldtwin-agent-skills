@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "generatedOn": "2026-12-14",
+  "generatedOn": "2026-12-16",
   "protocol": "FieldTwin host client postMessage",
   "transport": {
     "iframeTarget": "window.parent",
@@ -70,12 +70,12 @@
     "binaryReplyException": "A Blob response has no event or JSON reply decorators."
   },
   "counts": {
-    "messages": 107,
-    "hostToIntegrationVariants": 55,
-    "integrationToHostVariants": 52,
-    "distinctHostToIntegrationEvents": 54,
-    "distinctIntegrationToHostEvents": 52,
-    "fields": 945
+    "messages": 109,
+    "hostToIntegrationVariants": 56,
+    "integrationToHostVariants": 53,
+    "distinctHostToIntegrationEvents": 55,
+    "distinctIntegrationToHostEvents": 53,
+    "fields": 958
   },
   "sourceCoverage": {
     "mainDispatchEvents": [
@@ -100,6 +100,7 @@
       "getResourceAttributesBulk",
       "getResources",
       "getResourcesByTags",
+      "getSubProjectBoundingBox",
       "getUserSettings",
       "getViewBox",
       "getVisibleResources",
@@ -126,7 +127,7 @@
       "zoomAt",
       "zoomOn"
     ],
-    "mainDispatchEventCount": 46,
+    "mainDispatchEventCount": 47,
     "undocumentedMainDispatchEvents": []
   },
   "messages": [
@@ -3903,6 +3904,82 @@
     },
     {
       "direction": "host-to-integration",
+      "event": "subProjectBoundingBox",
+      "variant": "getSubProjectBoundingBox-reply",
+      "category": "reply",
+      "delivery": "directReply",
+      "summary": "Returns the active subproject extent in project coordinates.",
+      "surfaces": [
+        "designer",
+        "presenter",
+        "pop-out"
+      ],
+      "correlation": "responseToEvent only",
+      "reply": null,
+      "notes": [],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "data.boundingBox",
+          "type": "object",
+          "required": false,
+          "description": "Omitted when no extent is available."
+        },
+        {
+          "path": "data.boundingBox.min_x",
+          "type": "number",
+          "required": true,
+          "description": "Coordinate of the returned extent."
+        },
+        {
+          "path": "data.boundingBox.min_y",
+          "type": "number",
+          "required": true,
+          "description": "Coordinate of the returned extent."
+        },
+        {
+          "path": "data.boundingBox.max_x",
+          "type": "number",
+          "required": true,
+          "description": "Coordinate of the returned extent."
+        },
+        {
+          "path": "data.boundingBox.max_y",
+          "type": "number",
+          "required": true,
+          "description": "Coordinate of the returned extent."
+        },
+        {
+          "path": "doNotProcessMessage",
+          "type": "boolean",
+          "required": true,
+          "description": "Prevents the host from reprocessing its own reply.",
+          "suppliedBy": "host reply transport",
+          "constant": true
+        },
+        {
+          "path": "responseToEvent",
+          "type": "string",
+          "required": true,
+          "description": "The integration request event that produced this direct reply.",
+          "suppliedBy": "host reply transport"
+        },
+        {
+          "path": "isOperation",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the FieldTwin host is in Operation Mode.",
+          "suppliedBy": "host reply transport"
+        }
+      ]
+    },
+    {
+      "direction": "host-to-integration",
       "event": "tagsAnnotationCleared",
       "variant": "clearTagsAnnotation-reply",
       "category": "reply",
@@ -6462,6 +6539,33 @@
     },
     {
       "direction": "integration-to-host",
+      "event": "getSubProjectBoundingBox",
+      "variant": "subproject-bounds-query",
+      "category": "query",
+      "delivery": "integrationSend",
+      "summary": "Reads the active subproject extent.",
+      "surfaces": [
+        "designer",
+        "presenter",
+        "pop-out"
+      ],
+      "correlation": "none",
+      "reply": {
+        "event": "subProjectBoundingBox",
+        "kind": "direct reply"
+      },
+      "notes": [],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        }
+      ]
+    },
+    {
+      "direction": "integration-to-host",
       "event": "getUserSettings",
       "variant": "settings-read",
       "category": "settings",
@@ -6671,13 +6775,31 @@
           "path": "data.results[].category",
           "type": "string",
           "required": false,
-          "description": "Category when tags is absent."
+          "description": "Fallback group for results without a shared tag."
         },
         {
           "path": "data.results[].tags[]",
           "type": "string",
           "required": false,
-          "description": "Group names."
+          "description": "Identifiers for the same equipment. In All, supported hosts match the last segment of :: or >> paths across sources. Omit for related documents and surveys."
+        },
+        {
+          "path": "data.results[].modelLink",
+          "type": "object",
+          "required": false,
+          "description": "Check a result or child row for a 3D match on supported hosts. Independent of grouping."
+        },
+        {
+          "path": "data.results[].modelLink.tags[]",
+          "type": "string",
+          "required": true,
+          "description": "One to eight nonempty aliases when modelLink is present. Any alias can match."
+        },
+        {
+          "path": "data.results[].modelLink.actionId",
+          "type": "string",
+          "required": false,
+          "description": "ID of an existing inline focus action that should also warn on a confirmed miss."
         },
         {
           "path": "data.results[].html",

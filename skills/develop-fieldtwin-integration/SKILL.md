@@ -4,7 +4,7 @@ description: Develop, debug, test, and review FieldTwin integrations. Use for Fi
 license: ISC
 metadata:
   author: FutureOn AS
-  version: "0.17.3"
+  version: "0.18.0"
 ---
 
 # Develop FieldTwin integrations
@@ -49,6 +49,10 @@ their installer. Continue if the check is unavailable. Install updates only on r
 - [Message catalog](references/postmessage-attributes.md): query by direction, event, and
   variant for exact field placement, instance targeting, and correlation. Keep selection and
   camera focus independent. A repeated `select` with the same items must not leave a half-loaded view.
+- For [Operation Search](references/operation-mode.md#matching-equipment-across-sources),
+  put aliases for one piece of equipment in the result's `tags`. A document or survey
+  can reference equipment through `modelLink.tags` on supported hosts without joining
+  the equipment row. Keep the original result IDs and actions.
 - [Manifest and loading](references/manifest-and-loading.md): follow iframe and pop-out
   response-header requirements. Use [security and testing](references/security-and-testing.md)
   for credential handling, malformed inputs, and real host verification.

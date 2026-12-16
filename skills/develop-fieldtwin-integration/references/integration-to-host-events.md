@@ -164,6 +164,7 @@ sendToHost({
 | `getProjectData` | Event-only | `projectData.data` |
 | `getCostQuery` | Optional `data.queryId` and `data.removeEmptyItem` | `costQuery.data.query`, echoed `costQuery.data.queryId` |
 | `getViewBox` | Event-only | `viewBox.data.viewBox` |
+| `getSubProjectBoundingBox` | Event-only | `subProjectBoundingBox.data.boundingBox` when an extent is available |
 | `computeCostUsingServer` | Event-only | Starts the configured server computation; no correlated direct result. |
 
 ### `getResources` exact contract
@@ -314,7 +315,7 @@ The host also handles these integration-to-host events:
 
 | Event | Exact request payload |
 | --- | --- |
-| `operationSearchResults` | `data.results[]` |
+| `operationSearchResults` | `data.results[]` with optional [equipment tags](operation-mode.md#matching-equipment-across-sources) on top-level results and [`modelLink`](operation-mode.md#3d-model-presence) on results and child rows |
 | `operationSearchProgress` | `data.status`; optional `data.name`, `data.progress`, and `data.isComplete` |
 | `visualFilteringUpdate` | `data.filters[]` with filter IDs, labels, states, and optional `subFilters[]` |
 | `visualLegendUpdate` | Optional `data.title`, `data.position`, `data.items[]`, and `data.visible`; `visible: false` or an empty item list clears the legend |

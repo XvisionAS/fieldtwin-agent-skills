@@ -294,11 +294,14 @@ variant, nested field, required flag, surface, delivery path, correlation rule, 
 
 ## Operation Mode sample
 
-Results are a flat array; grouping comes from each row's `category` or `tags`, and rows display
-sanitized `html`, not a `label`. The host stamps the sending integration onto the message from its
+Send an array of results with display markup in `html`. On supported hosts, the pump's
+`tags` let Operate [merge matching equipment](../references/operation-mode.md#matching-equipment-across-sources)
+across sources. Use `category` for general grouping. The host identifies the sender from its
 registered source window, so do not send `customTabId` or `integrationId` yourself. A row links to
 the graph through `type`/`id` (or `resourceType`/`resourceId`) on the row or in `args`. Rows need a
-non-empty `id` before any inline action is rendered.
+non-empty `id` before any inline action is rendered. On supported hosts, `modelLink` checks
+the pump's tags in 3D and associates the existing Focus button with the check. The untagged
+datasheet needs no model link.
 
 ```javascript
 bridge.send({
@@ -308,6 +311,8 @@ bridge.send({
       {
         id: 'asset-42',
         category: 'Equipment',
+        tags: ['P-42'],
+        modelLink: { tags: ['Plant::P-42', 'P-42'], actionId: 'focus' },
         html: '<strong>P-42</strong> — Injection pump',
         action: 'select',
         args: { type: 'stagedAsset', id: 'asset-42' },

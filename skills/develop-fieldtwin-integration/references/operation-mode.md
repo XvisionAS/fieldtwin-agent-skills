@@ -117,8 +117,9 @@ Each result can contain:
 | Field | Purpose |
 | --- | --- |
 | `id` | Stable ID unique within the integration's current result tree; required for interactive results |
-| `category` | Category grouping when `tags` is absent |
-| `tags` | Optional tag group names |
+| `category` | Fallback group for results without a shared tag |
+| `tags` | Optional array of equipment identifiers for the same object |
+| `modelLink` | Optional `{ tags: string[], actionId?: string }` for a 3D match on supported hosts |
 | `html` | Display markup; the host sanitizes it, but the integration must still escape untrusted values |
 | `action` | Legacy normal-row action; `select` links a normal click to selection |
 | `args` | Arguments for the row interaction and generic double-click fallback |
@@ -131,6 +132,54 @@ Each result can contain:
 Child-row `icon` is a row decoration and accepts `file`, `cube`, `cloud`, or
 `circle` (default). It is separate from the Font Awesome icon used by an inline
 action.
+
+### Matching equipment across sources
+
+On hosts that support merging, **All** can show one expandable result when
+different sources return the same equipment. Send the original rows in
+`data.results` and let the host match them. Each source tab retains its own rows.
+Expanding the match exposes the other sources and their actions. A local match
+provides the primary selection and focus.
+
+If several dynamic pages match the same tag, return each page's result with its
+own stable `id`, `dynamicPagePath` and action. Let Operate group them in **All**
+so users can still open each page directly from the integration tab.
+
+Use top-level `tags` only for identifiers of the equipment the row represents.
+For example, send `tags: ['P-42']` for a pump tagged `Plant::Area::P-42` locally.
+In All, hosts supporting hierarchy matching compare the last segment of each
+path (`::` or `>>`), ignoring case and surrounding whitespace. A single colon
+stays part of the identifier. Include aliases for other confirmed identifiers.
+There is no need to enumerate paths. If two local pumps share the same final
+segment, the host keeps both available instead of choosing one.
+
+Keep category names, search terms, display names and filenames out of `tags`.
+A drawing for two pumps or a survey filmed near a pump is a separate record.
+Omit row-level `tags` for those records. Use `modelLink.tags` for explicit
+3D references, or `subItems` for related content under an equipment result.
+Proximity and keyword matches alone do not establish a model link.
+
+Keep a stable `id` and the original actions on every interactive row. Hosts
+can show ambiguous matches separately, and older hosts may only group by tag.
+
+### 3D model presence
+
+On a result or child row, send one to eight nonempty tag aliases matching the
+identifiers used by `selectByTag`. A match on any alias counts, even outside the
+camera view. Row-level `tags` control grouping independently. Omit `modelLink` for
+rows without explicit model tags, including untagged documents and time series.
+Never infer tags from the query, display text or record IDs.
+
+```javascript
+modelLink: { tags: ['Plant::P-42', 'P-42'], actionId: 'focus' }
+```
+
+Use the `id` of an existing inline focus action for `actionId`. Omit it if there
+is no such action. The host can report an unknown state while the scene is
+incomplete. It warns on a confirmed miss when the row or named action is clicked
+and still sends the usual messages. Older hosts ignore `modelLink`.
+
+### Inline actions
 
 Each inline action has:
 
@@ -297,7 +346,7 @@ function toSearchResult(asset) {
   return {
     id: asset.fieldTwinId,
     category: 'Fictional assets',
-    tags: asset.groups,
+    tags: [asset.tag],
     html: `<strong>${displayTag}</strong> — ${displayName}`,
     action: 'select',
     args: {
@@ -738,6 +787,12 @@ numbers and cap generated samples to a documented local limit; this sample uses
 ## Validation checklist
 
 - Submit and clear search; stale results and progress disappear.
+- Return the same equipment tag from two sources with different case and spacing.
+  Check one match in All on a merging host, the original rows in each source tab,
+  and correct action routing after expanding a late match.
+- Match a plain tag against a local hierarchy. Verify that a parent segment
+  alone does not match and that two local objects sharing a leaf stay selectable.
+- Keep a document whose filename matches a pump tag separate from the pump.
 - Verify ordinary click selects a linked resource without moving the camera.
 - Verify keyboard Enter/Space on a row follows ordinary-click behavior.
 - Verify an inline button sends exactly one `operationSearchAction` and no row click.
