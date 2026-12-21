@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0 - 2026-12-21
+
+- `develop-fieldtwin-integration` shows how an integration pins time-series charts to a tag,
+  a resource or a point in the Operate 3D view with `showTimeSeriesWindow`, and closes and lists
+  them with `closeTimeSeriesWindow` and `listTimeSeriesWindows`. Saved and shared views restore
+  the charts, so the integration answers `getTimeSeriesData` from `loaded`, for series not yet
+  published, and always replies.
+- Breaking: `createChart` and `deleteChart` no longer exist in FieldTwin and are removed from
+  the skill and its message catalog. Use the time-series windows instead.
+
 ## 0.18.0 - 2026-12-16
 
 - `develop-fieldtwin-integration` explains how Operate matches equipment across

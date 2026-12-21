@@ -267,8 +267,6 @@ API contract is a better fit than UI-mediated mutations.
 | `setUserSettings` | `data.settings` object | Merged `userSettings.data.settings`. Serialize competing writes. |
 | `toast` | `data.message`; optional `data.type` of `info`, `success`, `warning`, or `error` | Displays a notification; no direct reply. |
 | `displayDocument` | `data.url`; optional `data.mimeType`, `data.fileType`, display-only `data.fileName` tab-label override, and target `data.tabId` | Top-level `displayDocument` result with `success` and `error`. |
-| `createChart` | `data.labels[]`, `data.datasets[]`; optional chart title, type, axes, position, size, and `id` | Top-level `createChart` result with `success`, `chartId`, and `updated` or `error`. |
-| `deleteChart` | `data.id` | Top-level `deleteChart` result with `success`, `chartId`, or `error`. |
 | `updateTagStyles` | `data.tagStyles` with a required `category` on every rule; optional `data.requestId` | Top-level `updateTagStyles` result with `success`, `requestId`, `ignored`, or `error`. |
 | `waterCurrentUpdate` | `data.stations[]` with CRS `x`/`y` and depth `profile[]`; optional `data.label` | Top-level `waterCurrentUpdate` result with `success` and optional `error`; no request ID. |
 | `shareViewState` | `data.requestId` from `shareViewCapture`; versioned JSON `data.state` of at most 64 KiB, or `null` | Top-level `shareViewState` result with `success` and optional `error`. Only the asked window may answer. See [shared-views.md](shared-views.md). |
@@ -324,6 +322,9 @@ The host also handles these integration-to-host events:
 | `timeSeriesInfo` | `data.series[]` and optional `data.replaceExisting` |
 | `timeSeriesData` | `data.reqId` and transferable `data.buffer` |
 | `displayTimeSeries` | Event-only |
+| `showTimeSeriesWindow` | `data.id`, `data.seriesIds[]` published with `timeSeriesInfo`, `data.anchor`, and optional `data.title`; Operate only, replies `success` and `chart` or `error` |
+| `closeTimeSeriesWindow` | `data.id`; replies `success` and `id` or `error` |
+| `listTimeSeriesWindows` | Event-only; replies `success` and this integration's `charts` |
 
 Their nested result/action/filter/marker shapes and instance-targeting rules are
 substantial. Read [operation-mode.md](operation-mode.md) rather than inferring

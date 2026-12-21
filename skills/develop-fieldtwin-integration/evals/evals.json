@@ -198,6 +198,12 @@
       "prompt": "Operate finds the same pump locally and through my integration. The local pump has Plant::Area::P-42 and the integration supplies P-42. A drawing references P-42 and P-43, and a nearby survey video has P-42 in its filename. Which operationSearchResults fields should I send so users can still open each record?",
       "expected_output": "Send P-42 in the pump row's tags. On hosts supporting hierarchy matching, All compares the last segment without requiring an extra path alias. Keep the drawing and survey as separate records with stable IDs and their own actions. On supported hosts the drawing can supply explicit modelLink.tags without row tags. Do not infer identity or a model link from a filename or proximity. Verify a single expandable result in All, source tabs and action routing. Explain that ambiguous local matches stay separate and older hosts may only group.",
       "files": []
+    },
+    {
+      "id": 34,
+      "prompt": "My FieldTwin integration publishes pressure and temperature for pump P-42. In Operate, show both in a chart pinned to the pump, update it when the user picks another pump, and keep it working after the user reloads or opens a shared view.",
+      "expected_output": "Publish the series with timeSeriesInfo, then send showTimeSeriesWindow through the pinned bridge with a stable data.id, data.seriesIds of the published IDs (1 to 8), anchor { kind: 'floc', tag: 'P-42' } and an optional title; resend the same id with the other pump's series and tag to update the chart where the user placed it. Handle the direct reply's top-level success and chart (id, title, seriesIds, anchor, windowId) or error, Operate only. Use closeTimeSeriesWindow and listTimeSeriesWindows for the integration's own charts, which a pop-out or another instance shares. Saved and shared views restore the charts and keep the integration loaded: answer getTimeSeriesData from loaded, by seriesId, before timeSeriesInfo, always with a reqId-correlated timeSeriesData reply and an empty buffer when there are no samples.",
+      "files": []
     }
   ]
 }

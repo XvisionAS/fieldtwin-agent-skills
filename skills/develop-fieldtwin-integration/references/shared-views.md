@@ -50,7 +50,8 @@ button) receives its state when it first loads.
 - Accept capture and restore only from the pinned host window and exact origin, and answer through
   the pinned bridge, never with `*`: the state describes what a user is looking at. Validate it as untrusted input: it was written by another user,
   possibly with another release.
-- Do not move the camera on restore; the host restores the camera and selection itself.
+- Do not move the camera or show your time-series windows again on restore; the host restores
+  the camera, selection and [time-series windows](operation-mode.md#time-series-windows) itself.
 
 ## Example
 

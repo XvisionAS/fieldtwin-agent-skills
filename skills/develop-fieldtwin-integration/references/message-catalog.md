@@ -61,7 +61,8 @@ Operation Mode adds several intentionally different envelopes. See
 `operationSearch`, `operationSearchAction`, `operationSearchDoubleClick`, and
 `contextMenuAction` carry their fields at the top level, while search results,
 progress, filter registration, context-menu registration, panel navigation, and
-time-series payloads use `data`.
+time-series payloads use `data`. The time-series window replies carry `success` and
+their result at the top level.
 
 Read [shared-views.md](shared-views.md) for the `supportShareView` opt-in, state size limits,
 versioning, and restore timing.
