@@ -78,7 +78,8 @@ of guessing a target.
   `customTabId` or `integrationId` unless that event's released contract asks for
   it.
 - Use only a documented correlation field. Resource-query replies echo `queryId`
-  under `data`; time-series replies use `reqId`.
+  under `data`, and `timeSeriesData` echoes the `reqId` of `getTimeSeriesData`; the
+  time-series window replies carry only `responseToEvent`.
 - Use the exact resource vocabulary for the field. Similar-looking singular and
   plural values are not interchangeable contract documentation.
 

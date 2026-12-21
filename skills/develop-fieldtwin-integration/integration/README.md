@@ -266,7 +266,7 @@ Common integration-to-host events include:
 | `operationSearchProgress` | Publish or clear progress for the current search. |
 | `visualFilteringUpdate` | Register integration-owned visual filter chips. |
 | `timeSeriesInfo` / `timeSeriesData` | Register a series and return correlated binary samples. |
-| `showTimeSeriesWindow` | Pin a floating chart of published series to a tag, resource or point in Operate. |
+| `showTimeSeriesWindow` / `closeTimeSeriesWindow` / `listTimeSeriesWindows` | Show, close and list [floating charts](../references/operation-mode.md#time-series-windows) of published series pinned to a tag, resource or point in Operate. |
 | `waterCurrentUpdate` | Replace or clear this integration's water current for walking and swimming. |
 | `shareViewState` | Answer `shareViewCapture` with `data.requestId` and a versioned `data.state`. |
 

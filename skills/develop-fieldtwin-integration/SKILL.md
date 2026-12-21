@@ -55,7 +55,8 @@ their installer. Continue if the check is unavailable. Install updates only on r
   the equipment row. Keep the original result IDs and actions.
 - For [time-series charts in Operate](references/operation-mode.md#time-series-windows),
   publish series with `timeSeriesInfo`, then pin a floating chart with `showTimeSeriesWindow`.
-  Saved and shared views restore charts, so answer every `getTimeSeriesData` from `loaded`.
+  Saved and shared views restore charts, so answer every `getTimeSeriesData` from `loaded`,
+  in every instance.
 - [Manifest and loading](references/manifest-and-loading.md): follow iframe and pop-out
   response-header requirements. Use [security and testing](references/security-and-testing.md)
   for credential handling, malformed inputs, and real host verification.

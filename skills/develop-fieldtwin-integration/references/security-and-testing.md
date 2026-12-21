@@ -249,7 +249,7 @@ Operation Mode interactions need separate assertions because selection, focus, a
 - clearing a query clears results and finishes or clears progress;
 - category, tag, and nested-item IDs remain stable across updates;
 - markup and labels containing hostile input are rendered safely;
-- filter toggles and time-series replies return only to the originating integration instance;
+- filter toggles return only to the originating integration instance, and time-series requests only to an instance of the owning integration page;
 - a late progress or time-series response from a disposed instance is ignored.
 
 ### Manual verification

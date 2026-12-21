@@ -277,13 +277,18 @@ const operationHostMessages = [
   ['visualFilterToggle', 'filter-toggle', 'targeted', [field('data.id', 'string', true, 'Parent filter ID.'), field('data.state', 'boolean', true, 'Requested state.'), field('data.subFilterId', 'string|null', false, 'Subfilter ID; omitted/null for a parent toggle.')]],
   ['contextMenuAction', 'context-menu-action', 'targeted', [field('integrationId', 'string', true, 'Integration that supplied the entry.'), field('action', 'string', false, 'Integration-defined action.'), field('args', 'object', false, 'Integration-defined arguments.'), field('cursorPosition', 'object', false, 'Resolved cursor location.'), field('cursorPosition.x', 'number', true, 'Project-space X.'), field('cursorPosition.y', 'number', true, 'Project-space Y.'), field('cursorPosition.z', 'number', true, 'Project-space Z.'), field('cursorPosition.latitude', 'number', false, 'WGS84 latitude when reprojection succeeds.'), field('cursorPosition.longitude', 'number', false, 'WGS84 longitude when reprojection succeeds.')]],
   ['operationPaneClosed', 'panel-closed', 'targeted', [field('customTabId', 'string', true, 'Closed integration panel ID.')]],
-  ['getTimeSeriesData', 'window-request', 'targeted', [field('data.seriesId', 'string', true, 'Integration-local series ID.'), field('data.reqId', 'string', true, 'Opaque request ID to echo exactly.'), field('data.xMin', 'number', true, 'Requested lower X bound.'), field('data.xMax', 'number', true, 'Requested upper X bound.'), field('data.sampleCount', 'number', true, 'Requested sample count.')], ['Can arrive before timeSeriesInfo: charts restored from a saved or shared view ask as soon as the integration has received loaded, for series not published in this session. Fetch by data.seriesId and always answer with timeSeriesData, with an empty buffer when there are no samples.']],
+  ['getTimeSeriesData', 'window-request', 'owner-page', [field('data.seriesId', 'string', true, 'Integration-local series ID.'), field('data.reqId', 'string', true, 'Opaque request ID to echo exactly.'), field('data.xMin', 'number', true, 'Requested lower X bound.'), field('data.xMax', 'number', true, 'Requested upper X bound.'), field('data.sampleCount', 'number', true, 'Requested sample count.')], ['Can arrive before timeSeriesInfo: charts restored from a saved or shared view ask as soon as the integration has received loaded, for series not published in this session. Fetch by data.seriesId and always answer with timeSeriesData, with an empty buffer when there are no samples.']],
   ['timeSeriesMarkerClick', 'marker-click', 'targeted', [field('data.id', 'string', true, 'Marker ID.'), field('data.timestamp', 'number', true, 'Marker timestamp.')]],
 ]
+const targetingNotes = {
+  targeted: 'The host targets only the contributing integration instance.',
+  broadcast: 'The host broadcasts this message to loaded integration instances.',
+  'owner-page': 'The host asks one loaded instance of the integration page that owns the series, not always the one that published it, such as the Operate panel for a series a background copy published: handle it in every instance from loaded.',
+}
 for (const [event, variant, targeting, fields, notes = []] of operationHostMessages) {
   host.push(message('host-to-integration', event, variant, 'operation-mode', 'sendMessage', `Operation Mode ${variant.replaceAll('-', ' ')} message.`, [eventField, ...fields], {
     correlation: event === 'getTimeSeriesData' ? 'data.reqId' : 'none',
-    notes: [targeting === 'targeted' ? 'The host targets only the contributing integration instance.' : 'The host broadcasts this message to loaded integration instances.', ...notes],
+    notes: [targetingNotes[targeting], ...notes],
   }))
 }
 
@@ -365,17 +370,28 @@ for (const event of ['timeSeriesInfo', 'timeSeriesData', 'timeSeriesMarkers', 'd
 }
 
 const timeSeriesWindowOptions = { category: 'operation-mode', surfaces: ['designer', 'pop-out'] }
+const anchorFields = (prefix) => [
+  field(prefix, 'object', true, 'Where the chart points; the fields depend on kind.'),
+  field(`${prefix}.kind`, 'string', true, 'Anchor kind.', { allowedValues: ['floc', 'resource', 'world', 'geographic'] }),
+  field(`${prefix}.tag`, 'string', false, 'floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment.'),
+  field(`${prefix}.type`, 'string', false, 'resource: singular resource type such as stagedAsset.'),
+  field(`${prefix}.id`, 'string', false, 'resource: resource ID.'),
+  field(`${prefix}.x`, 'number', false, 'world: project-coordinate X; x, y and z are all required.'),
+  field(`${prefix}.y`, 'number', false, 'world: project-coordinate Y.'),
+  field(`${prefix}.z`, 'number', false, 'world: project-coordinate Z; geographic: optional height, default 0.'),
+  field(`${prefix}.latitude`, 'number', false, 'geographic: WGS84 latitude, -90 to 90.'),
+  field(`${prefix}.longitude`, 'number', false, 'geographic: WGS84 longitude, -180 to 180.'),
+]
 const listedChartFields = (prefix) => [
   field(`${prefix}.id`, 'string', true, 'Chart ID given to showTimeSeriesWindow.'),
   field(`${prefix}.title`, 'string', true, 'Chart title; the series names when none was given.'),
   field(`${prefix}.seriesIds[]`, 'string', true, 'Series shown, each once.'),
-  field(`${prefix}.anchor`, 'object', true, 'Anchor as sent to showTimeSeriesWindow.'),
+  ...anchorFields(`${prefix}.anchor`),
   field(`${prefix}.windowId`, 'string', true, 'Window holding the chart; charts the user stacked together share it.'),
 ]
-const timeSeriesWindowError = field('error', 'string', false, 'Why the request was refused, for example outside Operation Mode, an unknown chart, or a series not published with timeSeriesInfo.')
-addHostReply('showTimeSeriesWindow', 'showTimeSeriesWindow-reply', 'Returns the chart shown or updated, or why it was refused.', [field('success', 'boolean', true, 'Whether the chart was shown or updated.'), field('chart', 'object', false, 'The chart as listTimeSeriesWindows lists it; present on success.'), ...listedChartFields('chart'), timeSeriesWindowError], timeSeriesWindowOptions)
-addHostReply('closeTimeSeriesWindow', 'closeTimeSeriesWindow-reply', 'Reports whether the chart was removed.', [field('success', 'boolean', true, 'Whether the chart was removed.'), field('id', 'string', false, 'Removed chart ID.'), timeSeriesWindowError], timeSeriesWindowOptions)
-addHostReply('listTimeSeriesWindows', 'listTimeSeriesWindows-reply', 'Returns this integration\'s charts.', [field('success', 'boolean', true, 'Whether the charts could be listed.'), field('charts', 'array<object>', false, 'This integration\'s charts; never another integration\'s.'), ...listedChartFields('charts[]'), timeSeriesWindowError], timeSeriesWindowOptions)
+addHostReply('showTimeSeriesWindow', 'showTimeSeriesWindow-reply', 'Returns the chart shown or updated, or why it was refused.', [field('success', 'boolean', true, 'Whether the chart was shown or updated.'), field('chart', 'object', false, 'The chart as listTimeSeriesWindows lists it; present on success.'), ...listedChartFields('chart'), field('error', 'string', false, 'Why the chart was refused, for example outside Operation Mode, a series not published with timeSeriesInfo, or a new ID when the 3D view already holds 16 charts.')], timeSeriesWindowOptions)
+addHostReply('closeTimeSeriesWindow', 'closeTimeSeriesWindow-reply', 'Reports whether the chart was removed.', [field('success', 'boolean', true, 'Whether the chart was removed.'), field('id', 'string', false, 'Removed chart ID.'), field('error', 'string', false, 'Why nothing was removed, for example outside Operation Mode or an ID this integration page has no chart for.')], timeSeriesWindowOptions)
+addHostReply('listTimeSeriesWindows', 'listTimeSeriesWindows-reply', 'Returns this integration page\'s charts.', [field('success', 'boolean', true, 'Whether the charts could be listed.'), field('charts', 'array<object>', false, 'This integration page\'s charts, empty when it has none; never another integration\'s.'), ...listedChartFields('charts[]'), field('error', 'string', false, 'Why the charts could not be listed, for example outside Operation Mode.')], timeSeriesWindowOptions)
 
 const request = (event, variant, category, summary, fields, options = {}) => integration.push(message('integration-to-host', event, variant, category, 'integrationSend', summary, [eventField, ...fields], options))
 
@@ -472,21 +488,12 @@ request('timeSeriesMarkers', 'marker-registration', 'operation-mode', 'Replaces 
 request('displayTimeSeries', 'panel-display', 'operation-mode', 'Opens the Operation Mode time-series panel.', [], { reply: { event: 'displayTimeSeries', kind: 'direct acknowledgement' } })
 const timeSeriesWindowNotes = [
   'Operation Mode only; elsewhere the reply has success: false and an error.',
-  'Charts belong to the integration tab, or dynamic page, that showed them, not to one window: its pop-out or another instance sees and manages the same charts.',
+  'Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts.',
 ]
 request('showTimeSeriesWindow', 'time-series-window-show', 'operation-mode', 'Shows series in a floating chart over the Operate 3D view, with a line to the place it is about.', [
   field('data.id', 'string', true, 'Integration-chosen chart ID, 1 to 120 characters.'),
-  field('data.seriesIds[]', 'string', true, '1 to 8 series IDs published with timeSeriesInfo, by this or another instance of the integration; a repeated ID is shown once.'),
-  field('data.anchor', 'object', true, 'Where the chart points; the fields depend on kind.'),
-  field('data.anchor.kind', 'string', true, 'Anchor kind.', { allowedValues: ['floc', 'resource', 'world', 'geographic'] }),
-  field('data.anchor.tag', 'string', false, 'floc: equipment or model parts carrying exactly this tag, 1 to 120 characters.'),
-  field('data.anchor.type', 'string', false, 'resource: singular resource type such as stagedAsset.'),
-  field('data.anchor.id', 'string', false, 'resource: resource ID.'),
-  field('data.anchor.x', 'number', false, 'world: project-coordinate X; x, y and z are all required.'),
-  field('data.anchor.y', 'number', false, 'world: project-coordinate Y.'),
-  field('data.anchor.z', 'number', false, 'world: project-coordinate Z; geographic: optional height, default 0.'),
-  field('data.anchor.latitude', 'number', false, 'geographic: WGS84 latitude, -90 to 90.'),
-  field('data.anchor.longitude', 'number', false, 'geographic: WGS84 longitude, -180 to 180.'),
+  field('data.seriesIds[]', 'string', true, '1 to 8 series IDs published with timeSeriesInfo by the same integration page, from any of its instances such as its pop-out; a different dynamic page has its own series. A repeated ID is shown once.'),
+  ...anchorFields('data.anchor'),
   field('data.title', 'string', false, '1 to 120 characters; defaults to the series names.'),
 ], {
   ...timeSeriesWindowOptions,
@@ -494,11 +501,12 @@ request('showTimeSeriesWindow', 'time-series-window-show', 'operation-mode', 'Sh
   notes: [
     ...timeSeriesWindowNotes,
     'A new data.id opens a new window. An existing one updates its series, anchor and title where the user placed it; it is never moved or resized.',
-    'Users move, resize, stack and detach the windows. Charts are saved with the user view and with shared views; an integration that owns one stays loaded, shown or not, and must answer getTimeSeriesData from loaded.',
+    'A 3D view holds at most 16 charts from all integrations, stacked ones included: past that a new data.id is refused, but existing ones can still be updated.',
+    'Users move, resize, stack and detach the windows. The user view keeps charts across reloads and a shared view captures them as they were when shared; an integration that owns one stays loaded, shown or not, and must answer getTimeSeriesData from loaded.',
   ],
 })
-request('closeTimeSeriesWindow', 'time-series-window-close', 'operation-mode', 'Removes one of this integration\'s charts.', [field('data.id', 'string', true, 'Chart ID.')], { ...timeSeriesWindowOptions, reply: { event: 'closeTimeSeriesWindow', kind: 'direct reply' }, notes: timeSeriesWindowNotes })
-request('listTimeSeriesWindows', 'time-series-window-list', 'operation-mode', 'Lists this integration\'s charts.', [], { ...timeSeriesWindowOptions, reply: { event: 'listTimeSeriesWindows', kind: 'direct reply' }, notes: timeSeriesWindowNotes })
+request('closeTimeSeriesWindow', 'time-series-window-close', 'operation-mode', 'Removes one of this integration page\'s charts.', [field('data.id', 'string', true, 'Chart ID.')], { ...timeSeriesWindowOptions, reply: { event: 'closeTimeSeriesWindow', kind: 'direct reply' }, notes: timeSeriesWindowNotes })
+request('listTimeSeriesWindows', 'time-series-window-list', 'operation-mode', 'Lists this integration page\'s charts.', [], { ...timeSeriesWindowOptions, reply: { event: 'listTimeSeriesWindows', kind: 'direct reply' }, notes: timeSeriesWindowNotes })
 
 request('setupTitle', 'modal-title', 'modal', 'Sets an integration modal title.', [field('data.title', 'string', true, 'Modal title; sanitized by the host.')], { surfaces: ['modal'] })
 request('setupActions', 'modal-actions', 'modal', 'Defines integration modal footer actions.', [field('data.actions', 'array<object>', true, 'Footer action descriptors.'), field('data.actions[].id', 'string', false, 'Action ID.'), field('data.actions[].label', 'string', false, 'Button label.'), field('data.actions[].icon', 'string', false, 'cancel, import, or export.'), field('data.actions[].align', 'string', false, 'left or right.')], { surfaces: ['modal'], reply: { event: 'action', kind: 'later targeted user action' } })

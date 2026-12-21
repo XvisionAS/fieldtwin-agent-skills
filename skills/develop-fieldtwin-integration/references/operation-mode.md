@@ -3,7 +3,8 @@
 Operation Mode lets integrations contribute searchable content, progress, visual
 filters, viewport context-menu commands, panels, and time-series data. FieldTwin
 routes user interactions back only to the integration instance that contributed
-the relevant result, filter, menu entry, or series.
+the relevant result, filter, or menu entry; a time-series request can reach another
+instance of the same integration page.
 
 Read [message-catalog.md](message-catalog.md) for the base envelopes and
 [bridge-and-api.md](bridge-and-api.md) for a secure `sendToHost(message,
@@ -705,10 +706,11 @@ sendToHost({ event: 'displayTimeSeries' })
 
 ### Receive a window request
 
-The host targets only the integration that owns the requested series. Charts
-restored from a saved or shared view ask before you publish anything, so listen
-from `loaded`, fetch by `seriesId` without requiring it to be published in this
-session, and always answer:
+The host asks one loaded instance of the integration page that owns the series,
+not always the one that published it, and charts restored from a saved or shared
+view ask before you publish anything. Handle the request in every instance from
+`loaded`, fetch by `seriesId` without requiring it to be published in this session,
+and always answer:
 
 ```javascript
 {
@@ -807,7 +809,7 @@ sendToHost({
   data: {
     id: 'fictional-pump-p-42',
     seriesIds: ['fictional-wellhead-pressure'],
-    anchor: { kind: 'floc', tag: 'P-42' },
+    anchor: { kind: 'floc', tag: 'Plant::Area::P-42' },
     title: 'Pump P-42'
   }
 })
@@ -815,23 +817,29 @@ sendToHost({
 
 - `data.id` is your chart ID, 1 to 120 characters. A new ID opens a new window;
   an existing one updates its series, anchor and title where the user placed it.
-- `data.seriesIds` lists 1 to 8 series already published with `timeSeriesInfo`.
-  `data.title` is optional, 1 to 120 characters, and defaults to the series names.
-- `data.anchor` is `{ kind: 'floc', tag }` for equipment or model parts carrying
-  exactly that tag, `{ kind: 'resource', type: 'stagedAsset', id }`,
+  A 3D view holds at most 16 charts from all integrations, stacked ones included:
+  past that a new ID is refused, but existing ones can still be updated.
+- `data.seriesIds` lists 1 to 8 series already published with `timeSeriesInfo` by
+  the same integration page. `data.title` is optional, 1 to 120 characters, and
+  defaults to the series names.
+- `data.anchor` is `{ kind: 'floc', tag }`, `{ kind: 'resource', type: 'stagedAsset', id }`,
   `{ kind: 'world', x, y, z }` in project coordinates, or
   `{ kind: 'geographic', latitude, longitude, z }` in WGS84, where `z` defaults to 0.
+  A FLOC matches equipment and model parts whose full tag or last `::` or `>>`
+  segment equals `tag`, ignoring case, and the line points at the centre of all
+  matches: give a qualified tag or a resource anchor to pin one piece of equipment.
 - The direct reply is `{ event: 'showTimeSeriesWindow', success: true, chart }`, with
   `chart` holding `id`, `title`, `seriesIds`, `anchor` and `windowId`, or
   `success: false` with an `error`. Outside Operate every request is refused.
 - `closeTimeSeriesWindow` with `data.id` removes a chart and replies `id`.
   `listTimeSeriesWindows` replies `charts`; charts the user stacked share a `windowId`.
 
-The host owns the windows: users move, resize, stack and detach them, and they are
-saved with the user's view and with shared views. Charts belong to the integration
-tab, or dynamic page, that showed them, so its pop-out or another instance lists and
-manages the same charts, never another integration's. An integration that owns a
-chart stays loaded, shown or not, and must answer `getTimeSeriesData` from `loaded`.
+The host owns the windows: users move, resize, stack and detach them. The user's
+view keeps them across reloads, and a shared view captures them as they were when
+shared. Charts belong to the integration page (its tab, or one dynamic page) that
+showed them, so its pop-out or another instance lists and manages the same charts,
+never another integration's. An integration that owns a chart stays loaded, shown or
+not, and must answer `getTimeSeriesData` from `loaded`.
 
 ## Validation checklist
 
@@ -856,5 +864,7 @@ chart stays loaded, shown or not, and must answer `getTimeSeriesData` from `load
   behavior, and transferred-buffer ownership.
 - Reload Operate with a chart shown and check that the chart fills before the
   integration publishes its series again; an unknown series gets an empty buffer.
+- Publish a series from one instance, such as a background copy, and check that
+  another instance answers the chart's `getTimeSeriesData`.
 - Test two instances of the same integration so their results, filters, actions,
-  menus, and series cannot cross-route.
+  and menus cannot cross-route.

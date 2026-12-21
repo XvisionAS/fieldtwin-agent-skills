@@ -75,7 +75,7 @@
     "integrationToHostVariants": 54,
     "distinctHostToIntegrationEvents": 56,
     "distinctIntegrationToHostEvents": 54,
-    "fields": 976
+    "fields": 994
   },
   "sourceCoverage": {
     "mainDispatchEvents": [
@@ -484,7 +484,7 @@
           "path": "error",
           "type": "string",
           "required": false,
-          "description": "Why the request was refused, for example outside Operation Mode, an unknown chart, or a series not published with timeSeriesInfo."
+          "description": "Why nothing was removed, for example outside Operation Mode or an ID this integration page has no chart for."
         },
         {
           "path": "doNotProcessMessage",
@@ -1961,7 +1961,7 @@
       "correlation": "data.reqId",
       "reply": null,
       "notes": [
-        "The host targets only the contributing integration instance.",
+        "The host asks one loaded instance of the integration page that owns the series, not always the one that published it, such as the Operate panel for a series a background copy published: handle it in every instance from loaded.",
         "Can arrive before timeSeriesInfo: charts restored from a saved or shared view ask as soon as the integration has received loaded, for series not published in this session. Fetch by data.seriesId and always answer with timeSeriesData, with an empty buffer when there are no samples."
       ],
       "fields": [
@@ -2044,7 +2044,7 @@
       "variant": "listTimeSeriesWindows-reply",
       "category": "operation-mode",
       "delivery": "directReply",
-      "summary": "Returns this integration's charts.",
+      "summary": "Returns this integration page's charts.",
       "surfaces": [
         "designer",
         "pop-out"
@@ -2069,7 +2069,7 @@
           "path": "charts",
           "type": "array<object>",
           "required": false,
-          "description": "This integration's charts; never another integration's."
+          "description": "This integration page's charts, empty when it has none; never another integration's."
         },
         {
           "path": "charts[].id",
@@ -2093,7 +2093,67 @@
           "path": "charts[].anchor",
           "type": "object",
           "required": true,
-          "description": "Anchor as sent to showTimeSeriesWindow."
+          "description": "Where the chart points; the fields depend on kind."
+        },
+        {
+          "path": "charts[].anchor.kind",
+          "type": "string",
+          "required": true,
+          "description": "Anchor kind.",
+          "allowedValues": [
+            "floc",
+            "resource",
+            "world",
+            "geographic"
+          ]
+        },
+        {
+          "path": "charts[].anchor.tag",
+          "type": "string",
+          "required": false,
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
+        },
+        {
+          "path": "charts[].anchor.type",
+          "type": "string",
+          "required": false,
+          "description": "resource: singular resource type such as stagedAsset."
+        },
+        {
+          "path": "charts[].anchor.id",
+          "type": "string",
+          "required": false,
+          "description": "resource: resource ID."
+        },
+        {
+          "path": "charts[].anchor.x",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate X; x, y and z are all required."
+        },
+        {
+          "path": "charts[].anchor.y",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Y."
+        },
+        {
+          "path": "charts[].anchor.z",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Z; geographic: optional height, default 0."
+        },
+        {
+          "path": "charts[].anchor.latitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 latitude, -90 to 90."
+        },
+        {
+          "path": "charts[].anchor.longitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 longitude, -180 to 180."
         },
         {
           "path": "charts[].windowId",
@@ -2105,7 +2165,7 @@
           "path": "error",
           "type": "string",
           "required": false,
-          "description": "Why the request was refused, for example outside Operation Mode, an unknown chart, or a series not published with timeSeriesInfo."
+          "description": "Why the charts could not be listed, for example outside Operation Mode."
         },
         {
           "path": "doNotProcessMessage",
@@ -3811,7 +3871,67 @@
           "path": "chart.anchor",
           "type": "object",
           "required": true,
-          "description": "Anchor as sent to showTimeSeriesWindow."
+          "description": "Where the chart points; the fields depend on kind."
+        },
+        {
+          "path": "chart.anchor.kind",
+          "type": "string",
+          "required": true,
+          "description": "Anchor kind.",
+          "allowedValues": [
+            "floc",
+            "resource",
+            "world",
+            "geographic"
+          ]
+        },
+        {
+          "path": "chart.anchor.tag",
+          "type": "string",
+          "required": false,
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
+        },
+        {
+          "path": "chart.anchor.type",
+          "type": "string",
+          "required": false,
+          "description": "resource: singular resource type such as stagedAsset."
+        },
+        {
+          "path": "chart.anchor.id",
+          "type": "string",
+          "required": false,
+          "description": "resource: resource ID."
+        },
+        {
+          "path": "chart.anchor.x",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate X; x, y and z are all required."
+        },
+        {
+          "path": "chart.anchor.y",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Y."
+        },
+        {
+          "path": "chart.anchor.z",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Z; geographic: optional height, default 0."
+        },
+        {
+          "path": "chart.anchor.latitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 latitude, -90 to 90."
+        },
+        {
+          "path": "chart.anchor.longitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 longitude, -180 to 180."
         },
         {
           "path": "chart.windowId",
@@ -3823,7 +3943,7 @@
           "path": "error",
           "type": "string",
           "required": false,
-          "description": "Why the request was refused, for example outside Operation Mode, an unknown chart, or a series not published with timeSeriesInfo."
+          "description": "Why the chart was refused, for example outside Operation Mode, a series not published with timeSeriesInfo, or a new ID when the 3D view already holds 16 charts."
         },
         {
           "path": "doNotProcessMessage",
@@ -5609,7 +5729,7 @@
       "variant": "time-series-window-close",
       "category": "operation-mode",
       "delivery": "integrationSend",
-      "summary": "Removes one of this integration's charts.",
+      "summary": "Removes one of this integration page's charts.",
       "surfaces": [
         "designer",
         "pop-out"
@@ -5621,7 +5741,7 @@
       },
       "notes": [
         "Operation Mode only; elsewhere the reply has success: false and an error.",
-        "Charts belong to the integration tab, or dynamic page, that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
       ],
       "fields": [
         {
@@ -6679,7 +6799,7 @@
       "variant": "time-series-window-list",
       "category": "operation-mode",
       "delivery": "integrationSend",
-      "summary": "Lists this integration's charts.",
+      "summary": "Lists this integration page's charts.",
       "surfaces": [
         "designer",
         "pop-out"
@@ -6691,7 +6811,7 @@
       },
       "notes": [
         "Operation Mode only; elsewhere the reply has success: false and an error.",
-        "Charts belong to the integration tab, or dynamic page, that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
       ],
       "fields": [
         {
@@ -7366,9 +7486,10 @@
       },
       "notes": [
         "Operation Mode only; elsewhere the reply has success: false and an error.",
-        "Charts belong to the integration tab, or dynamic page, that showed them, not to one window: its pop-out or another instance sees and manages the same charts.",
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts.",
         "A new data.id opens a new window. An existing one updates its series, anchor and title where the user placed it; it is never moved or resized.",
-        "Users move, resize, stack and detach the windows. Charts are saved with the user view and with shared views; an integration that owns one stays loaded, shown or not, and must answer getTimeSeriesData from loaded."
+        "A 3D view holds at most 16 charts from all integrations, stacked ones included: past that a new data.id is refused, but existing ones can still be updated.",
+        "Users move, resize, stack and detach the windows. The user view keeps charts across reloads and a shared view captures them as they were when shared; an integration that owns one stays loaded, shown or not, and must answer getTimeSeriesData from loaded."
       ],
       "fields": [
         {
@@ -7387,7 +7508,7 @@
           "path": "data.seriesIds[]",
           "type": "string",
           "required": true,
-          "description": "1 to 8 series IDs published with timeSeriesInfo, by this or another instance of the integration; a repeated ID is shown once."
+          "description": "1 to 8 series IDs published with timeSeriesInfo by the same integration page, from any of its instances such as its pop-out; a different dynamic page has its own series. A repeated ID is shown once."
         },
         {
           "path": "data.anchor",
@@ -7411,7 +7532,7 @@
           "path": "data.anchor.tag",
           "type": "string",
           "required": false,
-          "description": "floc: equipment or model parts carrying exactly this tag, 1 to 120 characters."
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
         },
         {
           "path": "data.anchor.type",

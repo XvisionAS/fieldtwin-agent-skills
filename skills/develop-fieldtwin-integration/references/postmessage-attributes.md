@@ -6,7 +6,7 @@ whether a message works in an iframe and a pop-out.
 
 The generated catalog in [postmessage-attributes.json](postmessage-attributes.json) contains 111
 message variants, 56 distinct host-to-integration event names, 54 distinct integration-to-host
-event names, and 976 effective fields. A variant is a distinct wire shape sharing an event name:
+event names, and 994 effective fields. A variant is a distinct wire shape sharing an event name:
 for example, host `select` has separate viewport-selection and Operation Search result-selection
 variants. Direct replies also remain distinct from normal host notifications.
 
