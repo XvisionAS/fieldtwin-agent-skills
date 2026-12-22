@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "generatedOn": "2026-12-16",
+  "generatedOn": "2026-12-21",
   "protocol": "FieldTwin host client postMessage",
   "transport": {
     "iframeTarget": "window.parent",
@@ -70,23 +70,22 @@
     "binaryReplyException": "A Blob response has no event or JSON reply decorators."
   },
   "counts": {
-    "messages": 109,
-    "hostToIntegrationVariants": 56,
-    "integrationToHostVariants": 53,
-    "distinctHostToIntegrationEvents": 55,
-    "distinctIntegrationToHostEvents": 53,
-    "fields": 958
+    "messages": 111,
+    "hostToIntegrationVariants": 57,
+    "integrationToHostVariants": 54,
+    "distinctHostToIntegrationEvents": 56,
+    "distinctIntegrationToHostEvents": 54,
+    "fields": 994
   },
   "sourceCoverage": {
     "mainDispatchEvents": [
       "clearSelection",
       "clearTagsAnnotation",
+      "closeTimeSeriesWindow",
       "computeCostUsingServer",
       "contextMenuUpdate",
-      "createChart",
       "createResource",
       "createResources",
-      "deleteChart",
       "deleteResource",
       "deleteResources",
       "displayDocument",
@@ -104,6 +103,7 @@
       "getUserSettings",
       "getViewBox",
       "getVisibleResources",
+      "listTimeSeriesWindows",
       "openOperationPanel",
       "operationSearchProgress",
       "operationSearchResults",
@@ -112,6 +112,7 @@
       "selectByTag",
       "setUserSettings",
       "shareViewState",
+      "showTimeSeriesWindow",
       "timeSeriesData",
       "timeSeriesInfo",
       "timeSeriesMarkers",
@@ -127,7 +128,7 @@
       "zoomAt",
       "zoomOn"
     ],
-    "mainDispatchEventCount": 47,
+    "mainDispatchEventCount": 48,
     "undocumentedMainDispatchEvents": []
   },
   "messages": [
@@ -448,6 +449,69 @@
     },
     {
       "direction": "host-to-integration",
+      "event": "closeTimeSeriesWindow",
+      "variant": "closeTimeSeriesWindow-reply",
+      "category": "operation-mode",
+      "delivery": "directReply",
+      "summary": "Reports whether the chart was removed.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "responseToEvent only",
+      "reply": null,
+      "notes": [],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "success",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the chart was removed."
+        },
+        {
+          "path": "id",
+          "type": "string",
+          "required": false,
+          "description": "Removed chart ID."
+        },
+        {
+          "path": "error",
+          "type": "string",
+          "required": false,
+          "description": "Why nothing was removed, for example outside Operation Mode or an ID this integration page has no chart for."
+        },
+        {
+          "path": "doNotProcessMessage",
+          "type": "boolean",
+          "required": true,
+          "description": "Prevents the host from reprocessing its own reply.",
+          "suppliedBy": "host reply transport",
+          "constant": true
+        },
+        {
+          "path": "responseToEvent",
+          "type": "string",
+          "required": true,
+          "description": "The integration request event that produced this direct reply.",
+          "suppliedBy": "host reply transport"
+        },
+        {
+          "path": "isOperation",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the FieldTwin host is in Operation Mode.",
+          "suppliedBy": "host reply transport"
+        }
+      ]
+    },
+    {
+      "direction": "host-to-integration",
       "event": "contextMenuAction",
       "variant": "context-menu-action",
       "category": "operation-mode",
@@ -594,140 +658,6 @@
           "type": "string",
           "required": false,
           "description": "Echoed query ID."
-        },
-        {
-          "path": "doNotProcessMessage",
-          "type": "boolean",
-          "required": true,
-          "description": "Prevents the host from reprocessing its own reply.",
-          "suppliedBy": "host reply transport",
-          "constant": true
-        },
-        {
-          "path": "responseToEvent",
-          "type": "string",
-          "required": true,
-          "description": "The integration request event that produced this direct reply.",
-          "suppliedBy": "host reply transport"
-        },
-        {
-          "path": "isOperation",
-          "type": "boolean",
-          "required": true,
-          "description": "Whether the FieldTwin host is in Operation Mode.",
-          "suppliedBy": "host reply transport"
-        }
-      ]
-    },
-    {
-      "direction": "host-to-integration",
-      "event": "createChart",
-      "variant": "createChart-reply",
-      "category": "reply",
-      "delivery": "directReply",
-      "summary": "Reports chart creation/update.",
-      "surfaces": [
-        "designer",
-        "presenter",
-        "pop-out"
-      ],
-      "correlation": "responseToEvent only",
-      "reply": null,
-      "notes": [],
-      "fields": [
-        {
-          "path": "event",
-          "type": "string",
-          "required": true,
-          "description": "Exact case-sensitive event discriminator."
-        },
-        {
-          "path": "success",
-          "type": "boolean",
-          "required": true,
-          "description": "Whether the chart operation succeeded."
-        },
-        {
-          "path": "chartId",
-          "type": "string",
-          "required": false,
-          "description": "Created or updated chart ID."
-        },
-        {
-          "path": "updated",
-          "type": "boolean",
-          "required": false,
-          "description": "Whether an existing chart was updated."
-        },
-        {
-          "path": "error",
-          "type": "string",
-          "required": false,
-          "description": "Failure reason."
-        },
-        {
-          "path": "doNotProcessMessage",
-          "type": "boolean",
-          "required": true,
-          "description": "Prevents the host from reprocessing its own reply.",
-          "suppliedBy": "host reply transport",
-          "constant": true
-        },
-        {
-          "path": "responseToEvent",
-          "type": "string",
-          "required": true,
-          "description": "The integration request event that produced this direct reply.",
-          "suppliedBy": "host reply transport"
-        },
-        {
-          "path": "isOperation",
-          "type": "boolean",
-          "required": true,
-          "description": "Whether the FieldTwin host is in Operation Mode.",
-          "suppliedBy": "host reply transport"
-        }
-      ]
-    },
-    {
-      "direction": "host-to-integration",
-      "event": "deleteChart",
-      "variant": "deleteChart-reply",
-      "category": "reply",
-      "delivery": "directReply",
-      "summary": "Reports chart deletion.",
-      "surfaces": [
-        "designer",
-        "presenter",
-        "pop-out"
-      ],
-      "correlation": "responseToEvent only",
-      "reply": null,
-      "notes": [],
-      "fields": [
-        {
-          "path": "event",
-          "type": "string",
-          "required": true,
-          "description": "Exact case-sensitive event discriminator."
-        },
-        {
-          "path": "success",
-          "type": "boolean",
-          "required": true,
-          "description": "Whether deletion succeeded."
-        },
-        {
-          "path": "chartId",
-          "type": "string",
-          "required": false,
-          "description": "Deleted chart ID."
-        },
-        {
-          "path": "error",
-          "type": "string",
-          "required": false,
-          "description": "Failure reason."
         },
         {
           "path": "doNotProcessMessage",
@@ -2031,7 +1961,8 @@
       "correlation": "data.reqId",
       "reply": null,
       "notes": [
-        "The host targets only the contributing integration instance."
+        "The host asks one loaded instance of the integration page that owns the series, not always the one that published it, such as the Operate panel for a series a background copy published: handle it in every instance from loaded.",
+        "Can arrive before timeSeriesInfo: charts restored from a saved or shared view ask as soon as the integration has received loaded, for series not published in this session. Fetch by data.seriesId and always answer with timeSeriesData, with an empty buffer when there are no samples."
       ],
       "fields": [
         {
@@ -2104,6 +2035,159 @@
           "required": true,
           "description": "Readiness by sibling subproject ID.",
           "suppliedBy": "host transport"
+        }
+      ]
+    },
+    {
+      "direction": "host-to-integration",
+      "event": "listTimeSeriesWindows",
+      "variant": "listTimeSeriesWindows-reply",
+      "category": "operation-mode",
+      "delivery": "directReply",
+      "summary": "Returns this integration page's charts.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "responseToEvent only",
+      "reply": null,
+      "notes": [],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "success",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the charts could be listed."
+        },
+        {
+          "path": "charts",
+          "type": "array<object>",
+          "required": false,
+          "description": "This integration page's charts, empty when it has none; never another integration's."
+        },
+        {
+          "path": "charts[].id",
+          "type": "string",
+          "required": true,
+          "description": "Chart ID given to showTimeSeriesWindow."
+        },
+        {
+          "path": "charts[].title",
+          "type": "string",
+          "required": true,
+          "description": "Chart title; the series names when none was given."
+        },
+        {
+          "path": "charts[].seriesIds[]",
+          "type": "string",
+          "required": true,
+          "description": "Series shown, each once."
+        },
+        {
+          "path": "charts[].anchor",
+          "type": "object",
+          "required": true,
+          "description": "Where the chart points; the fields depend on kind."
+        },
+        {
+          "path": "charts[].anchor.kind",
+          "type": "string",
+          "required": true,
+          "description": "Anchor kind.",
+          "allowedValues": [
+            "floc",
+            "resource",
+            "world",
+            "geographic"
+          ]
+        },
+        {
+          "path": "charts[].anchor.tag",
+          "type": "string",
+          "required": false,
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
+        },
+        {
+          "path": "charts[].anchor.type",
+          "type": "string",
+          "required": false,
+          "description": "resource: singular resource type such as stagedAsset."
+        },
+        {
+          "path": "charts[].anchor.id",
+          "type": "string",
+          "required": false,
+          "description": "resource: resource ID."
+        },
+        {
+          "path": "charts[].anchor.x",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate X; x, y and z are all required."
+        },
+        {
+          "path": "charts[].anchor.y",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Y."
+        },
+        {
+          "path": "charts[].anchor.z",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Z; geographic: optional height, default 0."
+        },
+        {
+          "path": "charts[].anchor.latitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 latitude, -90 to 90."
+        },
+        {
+          "path": "charts[].anchor.longitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 longitude, -180 to 180."
+        },
+        {
+          "path": "charts[].windowId",
+          "type": "string",
+          "required": true,
+          "description": "Window holding the chart; charts the user stacked together share it."
+        },
+        {
+          "path": "error",
+          "type": "string",
+          "required": false,
+          "description": "Why the charts could not be listed, for example outside Operation Mode."
+        },
+        {
+          "path": "doNotProcessMessage",
+          "type": "boolean",
+          "required": true,
+          "description": "Prevents the host from reprocessing its own reply.",
+          "suppliedBy": "host reply transport",
+          "constant": true
+        },
+        {
+          "path": "responseToEvent",
+          "type": "string",
+          "required": true,
+          "description": "The integration request event that produced this direct reply.",
+          "suppliedBy": "host reply transport"
+        },
+        {
+          "path": "isOperation",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the FieldTwin host is in Operation Mode.",
+          "suppliedBy": "host reply transport"
         }
       ]
     },
@@ -3707,6 +3791,159 @@
           "type": "string",
           "required": false,
           "description": "Unknown or expired request."
+        },
+        {
+          "path": "doNotProcessMessage",
+          "type": "boolean",
+          "required": true,
+          "description": "Prevents the host from reprocessing its own reply.",
+          "suppliedBy": "host reply transport",
+          "constant": true
+        },
+        {
+          "path": "responseToEvent",
+          "type": "string",
+          "required": true,
+          "description": "The integration request event that produced this direct reply.",
+          "suppliedBy": "host reply transport"
+        },
+        {
+          "path": "isOperation",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the FieldTwin host is in Operation Mode.",
+          "suppliedBy": "host reply transport"
+        }
+      ]
+    },
+    {
+      "direction": "host-to-integration",
+      "event": "showTimeSeriesWindow",
+      "variant": "showTimeSeriesWindow-reply",
+      "category": "operation-mode",
+      "delivery": "directReply",
+      "summary": "Returns the chart shown or updated, or why it was refused.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "responseToEvent only",
+      "reply": null,
+      "notes": [],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "success",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the chart was shown or updated."
+        },
+        {
+          "path": "chart",
+          "type": "object",
+          "required": false,
+          "description": "The chart as listTimeSeriesWindows lists it; present on success."
+        },
+        {
+          "path": "chart.id",
+          "type": "string",
+          "required": true,
+          "description": "Chart ID given to showTimeSeriesWindow."
+        },
+        {
+          "path": "chart.title",
+          "type": "string",
+          "required": true,
+          "description": "Chart title; the series names when none was given."
+        },
+        {
+          "path": "chart.seriesIds[]",
+          "type": "string",
+          "required": true,
+          "description": "Series shown, each once."
+        },
+        {
+          "path": "chart.anchor",
+          "type": "object",
+          "required": true,
+          "description": "Where the chart points; the fields depend on kind."
+        },
+        {
+          "path": "chart.anchor.kind",
+          "type": "string",
+          "required": true,
+          "description": "Anchor kind.",
+          "allowedValues": [
+            "floc",
+            "resource",
+            "world",
+            "geographic"
+          ]
+        },
+        {
+          "path": "chart.anchor.tag",
+          "type": "string",
+          "required": false,
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
+        },
+        {
+          "path": "chart.anchor.type",
+          "type": "string",
+          "required": false,
+          "description": "resource: singular resource type such as stagedAsset."
+        },
+        {
+          "path": "chart.anchor.id",
+          "type": "string",
+          "required": false,
+          "description": "resource: resource ID."
+        },
+        {
+          "path": "chart.anchor.x",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate X; x, y and z are all required."
+        },
+        {
+          "path": "chart.anchor.y",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Y."
+        },
+        {
+          "path": "chart.anchor.z",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Z; geographic: optional height, default 0."
+        },
+        {
+          "path": "chart.anchor.latitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 latitude, -90 to 90."
+        },
+        {
+          "path": "chart.anchor.longitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 longitude, -180 to 180."
+        },
+        {
+          "path": "chart.windowId",
+          "type": "string",
+          "required": true,
+          "description": "Window holding the chart; charts the user stacked together share it."
+        },
+        {
+          "path": "error",
+          "type": "string",
+          "required": false,
+          "description": "Why the chart was refused, for example outside Operation Mode, a series not published with timeSeriesInfo, or a new ID when the 3D view already holds 16 charts."
         },
         {
           "path": "doNotProcessMessage",
@@ -5488,6 +5725,41 @@
     },
     {
       "direction": "integration-to-host",
+      "event": "closeTimeSeriesWindow",
+      "variant": "time-series-window-close",
+      "category": "operation-mode",
+      "delivery": "integrationSend",
+      "summary": "Removes one of this integration page's charts.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "none",
+      "reply": {
+        "event": "closeTimeSeriesWindow",
+        "kind": "direct reply"
+      },
+      "notes": [
+        "Operation Mode only; elsewhere the reply has success: false and an error.",
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
+      ],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "data.id",
+          "type": "string",
+          "required": true,
+          "description": "Chart ID."
+        }
+      ]
+    },
+    {
+      "direction": "integration-to-host",
       "event": "computeCostUsingServer",
       "variant": "compute-cost",
       "category": "query",
@@ -5579,105 +5851,6 @@
           "type": "object",
           "required": false,
           "description": "Nested entries with the same recursive shape."
-        }
-      ]
-    },
-    {
-      "direction": "integration-to-host",
-      "event": "createChart",
-      "variant": "chart-create-update",
-      "category": "ui",
-      "delivery": "integrationSend",
-      "summary": "Creates or updates a Chart.js billboard.",
-      "surfaces": [
-        "designer",
-        "presenter",
-        "pop-out"
-      ],
-      "correlation": "none",
-      "reply": {
-        "event": "createChart",
-        "kind": "direct reply"
-      },
-      "notes": [],
-      "fields": [
-        {
-          "path": "event",
-          "type": "string",
-          "required": true,
-          "description": "Exact case-sensitive event discriminator."
-        },
-        {
-          "path": "data.title",
-          "type": "string",
-          "required": false,
-          "description": "Chart title."
-        },
-        {
-          "path": "data.type",
-          "type": "string",
-          "required": false,
-          "description": "Chart.js type; defaults line."
-        },
-        {
-          "path": "data.labels[]",
-          "type": "unknown",
-          "required": true,
-          "description": "X-axis labels."
-        },
-        {
-          "path": "data.datasets[]",
-          "type": "object",
-          "required": true,
-          "description": "Chart.js dataset descriptors."
-        },
-        {
-          "path": "data.xAxisLabel",
-          "type": "string",
-          "required": false,
-          "description": "X-axis title."
-        },
-        {
-          "path": "data.yAxisLabel",
-          "type": "string",
-          "required": false,
-          "description": "Y-axis title."
-        },
-        {
-          "path": "data.position.x",
-          "type": "number",
-          "required": false,
-          "description": "World X; defaults zero."
-        },
-        {
-          "path": "data.position.y",
-          "type": "number",
-          "required": false,
-          "description": "World Y; defaults zero."
-        },
-        {
-          "path": "data.position.z",
-          "type": "number",
-          "required": false,
-          "description": "World Z; defaults zero."
-        },
-        {
-          "path": "data.width",
-          "type": "number",
-          "required": false,
-          "description": "Billboard width; defaults 2."
-        },
-        {
-          "path": "data.height",
-          "type": "number",
-          "required": false,
-          "description": "Billboard height; defaults 1.5."
-        },
-        {
-          "path": "data.id",
-          "type": "string",
-          "required": false,
-          "description": "Stable ID; updates existing chart when found."
         }
       ]
     },
@@ -5810,39 +5983,6 @@
           "type": "string",
           "required": false,
           "description": "Custom project-tree path."
-        }
-      ]
-    },
-    {
-      "direction": "integration-to-host",
-      "event": "deleteChart",
-      "variant": "chart-delete",
-      "category": "ui",
-      "delivery": "integrationSend",
-      "summary": "Deletes an integration chart billboard.",
-      "surfaces": [
-        "designer",
-        "presenter",
-        "pop-out"
-      ],
-      "correlation": "none",
-      "reply": {
-        "event": "deleteChart",
-        "kind": "direct reply"
-      },
-      "notes": [],
-      "fields": [
-        {
-          "path": "event",
-          "type": "string",
-          "required": true,
-          "description": "Exact case-sensitive event discriminator."
-        },
-        {
-          "path": "data.id",
-          "type": "string",
-          "required": true,
-          "description": "Chart ID."
         }
       ]
     },
@@ -6655,6 +6795,35 @@
     },
     {
       "direction": "integration-to-host",
+      "event": "listTimeSeriesWindows",
+      "variant": "time-series-window-list",
+      "category": "operation-mode",
+      "delivery": "integrationSend",
+      "summary": "Lists this integration page's charts.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "none",
+      "reply": {
+        "event": "listTimeSeriesWindows",
+        "kind": "direct reply"
+      },
+      "notes": [
+        "Operation Mode only; elsewhere the reply has success: false and an error.",
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts."
+      ],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        }
+      ]
+    },
+    {
+      "direction": "integration-to-host",
       "event": "openOperationPanel",
       "variant": "panel-open",
       "category": "operation-mode",
@@ -7301,6 +7470,122 @@
     },
     {
       "direction": "integration-to-host",
+      "event": "showTimeSeriesWindow",
+      "variant": "time-series-window-show",
+      "category": "operation-mode",
+      "delivery": "integrationSend",
+      "summary": "Shows series in a floating chart over the Operate 3D view, with a line to the place it is about.",
+      "surfaces": [
+        "designer",
+        "pop-out"
+      ],
+      "correlation": "none",
+      "reply": {
+        "event": "showTimeSeriesWindow",
+        "kind": "direct reply"
+      },
+      "notes": [
+        "Operation Mode only; elsewhere the reply has success: false and an error.",
+        "Charts belong to the integration page (its tab, or one dynamic page) that showed them, not to one window: its pop-out or another instance sees and manages the same charts.",
+        "A new data.id opens a new window. An existing one updates its series, anchor and title where the user placed it; it is never moved or resized.",
+        "A 3D view holds at most 16 charts from all integrations, stacked ones included: past that a new data.id is refused, but existing ones can still be updated.",
+        "Users move, resize, stack and detach the windows. The user view keeps charts across reloads and a shared view captures them as they were when shared; an integration that owns one stays loaded, shown or not, and must answer getTimeSeriesData from loaded."
+      ],
+      "fields": [
+        {
+          "path": "event",
+          "type": "string",
+          "required": true,
+          "description": "Exact case-sensitive event discriminator."
+        },
+        {
+          "path": "data.id",
+          "type": "string",
+          "required": true,
+          "description": "Integration-chosen chart ID, 1 to 120 characters."
+        },
+        {
+          "path": "data.seriesIds[]",
+          "type": "string",
+          "required": true,
+          "description": "1 to 8 series IDs published with timeSeriesInfo by the same integration page, from any of its instances such as its pop-out; a different dynamic page has its own series. A repeated ID is shown once."
+        },
+        {
+          "path": "data.anchor",
+          "type": "object",
+          "required": true,
+          "description": "Where the chart points; the fields depend on kind."
+        },
+        {
+          "path": "data.anchor.kind",
+          "type": "string",
+          "required": true,
+          "description": "Anchor kind.",
+          "allowedValues": [
+            "floc",
+            "resource",
+            "world",
+            "geographic"
+          ]
+        },
+        {
+          "path": "data.anchor.tag",
+          "type": "string",
+          "required": false,
+          "description": "floc, 1 to 120 characters: matches equipment and model parts whose full tag or last :: or >> segment equals it, ignoring case. The line points at the centre of all matches, so use a qualified tag to pin one piece of equipment."
+        },
+        {
+          "path": "data.anchor.type",
+          "type": "string",
+          "required": false,
+          "description": "resource: singular resource type such as stagedAsset."
+        },
+        {
+          "path": "data.anchor.id",
+          "type": "string",
+          "required": false,
+          "description": "resource: resource ID."
+        },
+        {
+          "path": "data.anchor.x",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate X; x, y and z are all required."
+        },
+        {
+          "path": "data.anchor.y",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Y."
+        },
+        {
+          "path": "data.anchor.z",
+          "type": "number",
+          "required": false,
+          "description": "world: project-coordinate Z; geographic: optional height, default 0."
+        },
+        {
+          "path": "data.anchor.latitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 latitude, -90 to 90."
+        },
+        {
+          "path": "data.anchor.longitude",
+          "type": "number",
+          "required": false,
+          "description": "geographic: WGS84 longitude, -180 to 180."
+        },
+        {
+          "path": "data.title",
+          "type": "string",
+          "required": false,
+          "description": "1 to 120 characters; defaults to the series names."
+        }
+      ]
+    },
+    {
+      "direction": "integration-to-host",
       "event": "timeSeriesData",
       "variant": "series-window-reply",
       "category": "operation-mode",
@@ -7317,7 +7602,8 @@
         "kind": "direct acknowledgement"
       },
       "notes": [
-        "Transfer the ArrayBuffer; the integration-side buffer becomes detached."
+        "Transfer the ArrayBuffer; the integration-side buffer becomes detached.",
+        "Only the integration window that received getTimeSeriesData may answer it; the host ignores a reply from another window."
       ],
       "fields": [
         {

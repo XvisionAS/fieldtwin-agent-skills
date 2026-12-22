@@ -3,7 +3,8 @@
 Operation Mode lets integrations contribute searchable content, progress, visual
 filters, viewport context-menu commands, panels, and time-series data. FieldTwin
 routes user interactions back only to the integration instance that contributed
-the relevant result, filter, menu entry, or series.
+the relevant result, filter, or menu entry; a time-series request can reach another
+instance of the same integration page.
 
 Read [message-catalog.md](message-catalog.md) for the base envelopes and
 [bridge-and-api.md](bridge-and-api.md) for a secure `sendToHost(message,
@@ -32,6 +33,10 @@ Operation Mode deliberately mixes top-level and nested fields:
 | Integration → host | `timeSeriesInfo` | `data.series` and optional `data.replaceExisting` |
 | Host → integration | `getTimeSeriesData` | request fields are under `data` |
 | Integration → host | `timeSeriesData` | reply fields are under `data` |
+| Integration → host | `showTimeSeriesWindow` | `data.id`, `data.seriesIds`, `data.anchor`, optional `data.title` |
+| Integration → host | `closeTimeSeriesWindow` | `data.id` |
+| Integration → host | `listTimeSeriesWindows` | event-only |
+| Host → integration | the three window replies | `success` with `chart`, `id` or `charts`, or `error`, all top-level |
 
 Do not include a client-supplied integration identity unless an event explicitly
 documents one. The host derives the sender from its registered source window and
@@ -667,7 +672,8 @@ bridge teardown.
 
 ## Time series
 
-Time series use a metadata registration followed by windowed binary requests.
+Time series use a metadata registration followed by windowed binary requests. The
+series appear in the Time Series panel and in floating charts pinned to the 3D view.
 
 ### Register and display series
 
@@ -700,7 +706,11 @@ sendToHost({ event: 'displayTimeSeries' })
 
 ### Receive a window request
 
-The host targets only the integration that owns the requested series:
+The host asks one loaded instance of the integration page that owns the series,
+not always the one that published it, and charts restored from a saved or shared
+view ask before you publish anything. Handle the request in every instance from
+`loaded`, fetch by `seriesId` without requiring it to be published in this session,
+and always answer:
 
 ```javascript
 {
@@ -753,18 +763,20 @@ function handleTimeSeriesRequest(message) {
   }
 
   const { seriesId, reqId, xMin, xMax, sampleCount } = message.data
-  if (
-    seriesId !== 'fictional-wellhead-pressure' ||
-    typeof reqId !== 'string' ||
-    !Number.isFinite(xMin) ||
-    !Number.isFinite(xMax) ||
-    !Number.isFinite(sampleCount) ||
-    sampleCount <= 0
-  ) {
+  if (typeof reqId !== 'string') {
     return
   }
 
-  const buffer = buildFictionalPressureEnvelope(xMin, xMax, sampleCount)
+  const hasSamples =
+    seriesId === 'fictional-wellhead-pressure' &&
+    Number.isFinite(xMin) &&
+    Number.isFinite(xMax) &&
+    Number.isFinite(sampleCount) &&
+    sampleCount > 0
+  // An unanswered request leaves the chart waiting: send an empty buffer instead.
+  const buffer = hasSamples
+    ? buildFictionalPressureEnvelope(xMin, xMax, sampleCount)
+    : new ArrayBuffer(0)
   sendToHost(
     {
       event: 'timeSeriesData',
@@ -783,6 +795,54 @@ Transfer the `ArrayBuffer` instead of copying it. The integration must not reuse
 transferred buffer because its local instance becomes detached. Validate request
 numbers and cap generated samples to a documented local limit; this sample uses
 4096 to prevent an untrusted request from allocating an arbitrarily large buffer.
+Only the window that received the request may answer it; the host ignores a reply
+from another window.
+
+### Time-series windows
+
+In Operate, show published series in a floating chart over the 3D view, with a
+line to the equipment, resource or point it is about:
+
+```javascript
+sendToHost({
+  event: 'showTimeSeriesWindow',
+  data: {
+    id: 'fictional-pump-p-42',
+    seriesIds: ['fictional-wellhead-pressure'],
+    anchor: { kind: 'floc', tag: 'Plant::Area::P-42' },
+    title: 'Pump P-42'
+  }
+})
+```
+
+- `data.id` is your chart ID, 1 to 120 characters. A new ID opens a new window;
+  an existing one updates its series, anchor and title where the user placed it.
+  A 3D view holds at most 16 charts from all integrations, stacked ones included:
+  past that a new ID is refused, but existing ones can still be updated.
+- `data.seriesIds` lists 1 to 8 series already published with `timeSeriesInfo` by
+  the same integration page. `data.title` is optional, 1 to 120 characters, and
+  defaults to the series names.
+- `data.anchor` is `{ kind: 'floc', tag }`, `{ kind: 'resource', type: 'stagedAsset', id }`,
+  `{ kind: 'world', x, y, z }` in project coordinates, or
+  `{ kind: 'geographic', latitude, longitude, z }` in WGS84, where `z` defaults to 0.
+  A FLOC matches equipment and model parts whose full tag or last `::` or `>>`
+  segment equals `tag`, ignoring case, and the line points at the centre of all
+  matches: give a qualified tag or a resource anchor to pin one piece of equipment.
+- The direct reply is `{ event: 'showTimeSeriesWindow', success: true, chart }`, with
+  `chart` holding `id`, `title`, `seriesIds`, `anchor` and `windowId`, or
+  `success: false` with an `error`. Outside Operate every request is refused.
+- `closeTimeSeriesWindow` with `data.id` removes a chart and replies `id`.
+  `listTimeSeriesWindows` replies `charts`; charts the user stacked share a `windowId`.
+
+The host owns the windows: users move, resize, stack and detach them, and can move
+single series of a chart to other windows. It stays one chart for the integration:
+an update keeps each series in its window and adds new ones to the first, a close
+removes them all, and the list has it once, with the first `windowId`. The user's
+view keeps them across reloads, and a shared view captures them as they were when
+shared. Charts belong to the integration page (its tab, or one dynamic page) that
+showed them, so its pop-out or another instance lists and manages the same charts,
+never another integration's. An integration that owns a chart stays loaded, shown or
+not, and must answer `getTimeSeriesData` from `loaded`.
 
 ## Validation checklist
 
@@ -805,5 +865,9 @@ numbers and cap generated samples to a documented local limit; this sample uses
 - Test dynamic and standard panel opening, panel closure cleanup, and pop-out routing.
 - Test time-series request correlation, stride 2 and stride 4 decoding, timeout/error
   behavior, and transferred-buffer ownership.
+- Reload Operate with a chart shown and check that the chart fills before the
+  integration publishes its series again; an unknown series gets an empty buffer.
+- Publish a series from one instance, such as a background copy, and check that
+  another instance answers the chart's `getTimeSeriesData`.
 - Test two instances of the same integration so their results, filters, actions,
-  menus, and series cannot cross-route.
+  and menus cannot cross-route.

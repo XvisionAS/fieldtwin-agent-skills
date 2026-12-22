@@ -249,7 +249,7 @@ Common host-to-integration events include:
 | `operationSearchAction` | Run an integration-defined inline result action. |
 | `operationSearchDoubleClick` | Run an integration-defined double-click action. |
 | `visualFilterToggle` | Notify the owning integration that a filter changed. |
-| `getTimeSeriesData` | Request samples for a registered series and viewport window. |
+| `getTimeSeriesData` | Request samples for a series and viewport window, even before `timeSeriesInfo`; always answer. |
 | `waterCurrentRequest` | A walk successfully starts; answer with a current snapshot if available. |
 | `shareViewCapture` / `shareViewRestore` | Operate shared views: answer with this instance's state, or restore a saved one. |
 
@@ -266,6 +266,7 @@ Common integration-to-host events include:
 | `operationSearchProgress` | Publish or clear progress for the current search. |
 | `visualFilteringUpdate` | Register integration-owned visual filter chips. |
 | `timeSeriesInfo` / `timeSeriesData` | Register a series and return correlated binary samples. |
+| `showTimeSeriesWindow` / `closeTimeSeriesWindow` / `listTimeSeriesWindows` | Show, close and list [floating charts](../references/operation-mode.md#time-series-windows) of published series pinned to a tag, resource or point in Operate. |
 | `waterCurrentUpdate` | Replace or clear this integration's water current for walking and swimming. |
 | `shareViewState` | Answer `shareViewCapture` with `data.requestId` and a versioned `data.state`. |
 

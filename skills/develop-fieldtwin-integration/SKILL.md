@@ -1,10 +1,10 @@
 ---
 name: develop-fieldtwin-integration
-description: Develop, debug, test, and review FieldTwin integrations. Use for FieldTwin API v1.10/v2.0, resource schemas and metadata, manifests and Account Settings, iframe/pop-out postMessage and JWTs, deployment headers and Tilt/Kubernetes debugging, processing services, Operate search and shared views, system highlighting, integration settings, automations, and webhooks.
+description: Develop, debug, test, and review FieldTwin integrations. Use for FieldTwin API v1.10/v2.0, resource schemas and metadata, manifests and Account Settings, iframe/pop-out postMessage and JWTs, deployment headers and Tilt/Kubernetes debugging, processing services, Operate search, time-series charts and shared views, system highlighting, integration settings, automations, and webhooks.
 license: ISC
 metadata:
   author: FutureOn AS
-  version: "0.18.0"
+  version: "0.19.0"
 ---
 
 # Develop FieldTwin integrations
@@ -53,6 +53,10 @@ their installer. Continue if the check is unavailable. Install updates only on r
   put aliases for one piece of equipment in the result's `tags`. A document or survey
   can reference equipment through `modelLink.tags` on supported hosts without joining
   the equipment row. Keep the original result IDs and actions.
+- For [time-series charts in Operate](references/operation-mode.md#time-series-windows),
+  publish series with `timeSeriesInfo`, then pin a floating chart with `showTimeSeriesWindow`.
+  Saved and shared views restore charts, so answer every `getTimeSeriesData` from `loaded`,
+  in every instance.
 - [Manifest and loading](references/manifest-and-loading.md): follow iframe and pop-out
   response-header requirements. Use [security and testing](references/security-and-testing.md)
   for credential handling, malformed inputs, and real host verification.
