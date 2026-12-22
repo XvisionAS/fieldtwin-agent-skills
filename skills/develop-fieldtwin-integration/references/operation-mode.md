@@ -834,7 +834,10 @@ sendToHost({
 - `closeTimeSeriesWindow` with `data.id` removes a chart and replies `id`.
   `listTimeSeriesWindows` replies `charts`; charts the user stacked share a `windowId`.
 
-The host owns the windows: users move, resize, stack and detach them. The user's
+The host owns the windows: users move, resize, stack and detach them, and can move
+single series of a chart to other windows. It stays one chart for the integration:
+an update keeps each series in its window and adds new ones to the first, a close
+removes them all, and the list has it once, with the first `windowId`. The user's
 view keeps them across reloads, and a shared view captures them as they were when
 shared. Charts belong to the integration page (its tab, or one dynamic page) that
 showed them, so its pop-out or another instance lists and manages the same charts,
